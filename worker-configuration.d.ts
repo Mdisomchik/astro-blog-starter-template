@@ -3,6 +3,9 @@
 // Runtime types generated with workerd@1.20260921.1 2025-10-08 nodejs_compat
 interface __BaseEnv_Env {
 	ASSETS: Fetcher;
+	AI: Ai;
+	DB: D1Database;
+	TURNSTILE_SECRET?: string;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

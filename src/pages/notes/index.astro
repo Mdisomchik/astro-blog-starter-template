@@ -1,0 +1,30 @@
+---
+import '../../styles/global.css';
+import { getCollection } from 'astro:content';
+import { site } from '../../data';
+const notes = (await getCollection('notes')).filter((n) => !n.data.draft).sort((a, b) => +b.data.date - +a.data.date);
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Notes – {site.name}</title>
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+	</head>
+	<body>
+		<nav class="nav"><div class="wrap"><a class="brand" href="/">{site.name}</a></div></nav>
+		<main class="wrap" style="padding-top:40px">
+			<h1 style="font-size:2rem">Notes</h1>
+			<div class="notes-list" style="margin-top:20px">
+				{notes.map((n) => (
+					<a class="card" href={`/notes/${n.id}/`} style="color:inherit">
+						<h3>{n.data.title}</h3>
+						<p class="sum">{n.data.date.toISOString().slice(0, 10)} · {n.data.description}</p>
+					</a>
+				))}
+				{notes.length === 0 && <p class="muted">No notes published yet.</p>}
+			</div>
+		</main>
+	</body>
+</html>

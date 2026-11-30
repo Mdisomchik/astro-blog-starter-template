@@ -153,3 +153,67 @@ footer { margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--lin
 	.card, .stat, .skill-group { box-shadow: none; break-inside: avoid; }
 	.reveal { opacity: 1; transform: none; }
 }
+
+/* ---- v2 additions ---- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 20; }
+.nav a.link.active { color: var(--text); font-weight: 600; }
+.nav .langsw { font-size: 13px; font-weight: 700; border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; color: var(--text); background: var(--surface); }
+.nav .langsw:hover { text-decoration: none; border-color: var(--accent); }
+.blurb { margin-top: 10px; max-width: 640px; color: var(--muted); }
+.prepared { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
+.prepared[hidden] { display: none; }
+.print-only { display: none; }
+.subhead { margin: 28px 0 14px; font-size: 1.1rem; }
+.repos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.repo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: block; color: var(--text); }
+.repo:hover { border-color: var(--accent); text-decoration: none; }
+.repo b { display: block; color: var(--accent); }
+.repo p { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+.repo small { color: var(--muted); }
+.muted { color: var(--muted); font-size: 14px; }
+
+form.contact { display: grid; gap: 10px; max-width: 560px; margin-top: 14px; }
+form.contact input, form.contact textarea {
+	font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+	background: var(--surface); color: var(--text); width: 100%;
+}
+form.contact input:focus, form.contact textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+form.contact .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+#form-status { font-size: 14px; min-height: 1.4em; }
+
+.chat-fab {
+	position: fixed; right: 18px; bottom: 18px; z-index: 30; border: 0; cursor: pointer;
+	background: var(--accent); color: #fff; padding: 12px 18px; border-radius: 999px; font: 600 14px/1 inherit;
+	box-shadow: var(--shadow);
+}
+:root[data-theme='dark'] .chat-fab { color: #0d1020; }
+.chat {
+	position: fixed; right: 18px; bottom: 78px; z-index: 30; width: min(380px, calc(100vw - 36px)); height: min(520px, 70vh);
+	background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+	display: none; flex-direction: column; overflow: hidden;
+}
+.chat.open { display: flex; }
+.chat header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.chat header button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; }
+.chat .log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 9px 12px; border-radius: 12px; max-width: 88%; font-size: 14.5px; white-space: pre-wrap; }
+.msg.bot { background: var(--accent-soft); align-self: flex-start; }
+.msg.me { background: var(--accent); color: #fff; align-self: flex-end; }
+:root[data-theme='dark'] .msg.me { color: #0d1020; }
+.sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+.chat input { flex: 1; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.notes-list { display: grid; gap: 14px; }
+.prose { max-width: 720px; }
+.prose h2 { margin-top: 28px; }
+.prose p { margin: 12px 0; }
+
+@media print {
+	.print-only { display: block; margin-bottom: 12px; font-size: 13px; }
+	.chat, .chat-fab, .progress, .repos, #github, form.contact, #contact-form, .prepared { display: none !important; }
+	.hero { padding: 12px 0; }
+	section { padding: 14px 0 0; }
+	.card[hidden] { display: none; }
+}
+.edu li { padding-left: 0; }
+.edu li::before { display: none; }

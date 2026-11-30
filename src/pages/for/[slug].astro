@@ -1,0 +1,7 @@
+---
+import Portfolio from '../../components/Portfolio.astro';
+import { targets } from '../../data';
+export const getStaticPaths = () => targets.map((t) => ({ params: { slug: t.slug }, props: { target: t } }));
+const { target } = Astro.props;
+---
+<Portfolio lang="en" target={target} />
