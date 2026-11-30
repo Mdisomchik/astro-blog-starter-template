@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/instrument-sans';
 import '../styles/global.css';
 import { getCollection } from 'astro:content';
 import { getCV, site, TAG_IDS, type Lang } from '../data';
@@ -14,10 +16,8 @@ const prefix = lang === 'pt' ? '/pt' : '';
 const path = target ? `/for/${target.slug}/` : '/';
 const otherHref = (lang === 'pt' ? '' : '/pt') + path;
 
-const title = target
-	? `${site.name} – ${target.headline[lang]}`
-	: `${site.name} – ${profile.title}`;
-const description = (target ? target.blurb[lang] : profile.about).slice(0, 160);
+const title = target ? `${site.name}: ${target.headline[lang]}` : `${site.name}: ${profile.title}`;
+const description = (target ? target.blurb[lang] : profile.statement).slice(0, 160);
 const url = (p: string) => new URL(p, Astro.site).href;
 const jsonLd = {
 	'@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: profile.title, email: site.email,
@@ -28,7 +28,7 @@ const jsonLd = {
 const i18n = {
 	lang, focus: target?.focus ?? '', prepared: ui.preparedFor('{c}'),
 	matchOne: ui.matching(1).replace('1', '{n}'), matchMany: ui.matching(2).replace('2', '{n}'),
-	chat: ui.chat, form: ui.form, githubUser: site.githubUser, githubLoading: ui.githubLoading,
+	chat: ui.chat, form: ui.form, githubUser: site.githubUser, copied: ui.copied, copyEmail: ui.copyEmail, email: site.email,
 };
 const nav = [
 	['about', ui.nav.about], ['experience', ui.nav.experience], ['projects', ui.nav.projects],
@@ -43,6 +43,8 @@ const nav = [
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		<meta name="theme-color" content="#e9edf0" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0e1a21" media="(prefers-color-scheme: dark)" />
 		<link rel="canonical" href={url(prefix + path)} />
 		<link rel="alternate" hreflang="en" href={url(path)} />
 		<link rel="alternate" hreflang="pt" href={url('/pt' + path)} />
@@ -63,42 +65,56 @@ const nav = [
 		{site.turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
 	</head>
 	<body>
-		<div class="progress" id="progress"></div>
-		<nav class="nav">
+		<a class="skip" href="#main">{ui.skip}</a>
+		<div class="bar">
 			<div class="wrap">
 				<a class="brand" href="#top">{site.name}</a>
-				{nav.map(([id, label]) => <a class="link" href={`#${id}`} data-spy={id}>{label}</a>)}
-				{published.length > 0 && <a class="link" href="/notes/">{ui.nav.notes}</a>}
-				<a class="langsw" id="langlink" href={otherHref} hreflang={lang === 'pt' ? 'en' : 'pt'}>{ui.lang}</a>
-				<button class="icon-btn" id="theme" aria-label={ui.theme}>◐</button>
+				<nav aria-label="Sections">
+					{nav.map(([id, label]) => <a href={`#${id}`} data-spy={id}>{label}</a>)}
+					{published.length > 0 && <a href="/notes/">{ui.nav.notes}</a>}
+				</nav>
+				<a class="tool" id="langlink" href={otherHref} hreflang={lang === 'pt' ? 'en' : 'pt'} lang={lang === 'pt' ? 'en' : 'pt'}>{ui.lang}</a>
+				<button class="tool" id="theme" type="button" aria-label={ui.theme}>
+					<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor" /></svg>
+				</button>
 			</div>
-		</nav>
+		</div>
 
 		<header class="hero" id="top">
 			<div class="wrap">
-				<img class="avatar" src={site.photo} alt={site.name} width="140" height="140" />
-				<div>
-					<p class="eyebrow">{target ? target.headline[lang] : profile.location}</p>
-					<h1>{site.name}</h1>
-					<p class="tagline">{profile.title} · {profile.tagline}</p>
-					{target && <p class="blurb">{target.blurb[lang]}</p>}
-					<span class="prepared" id="prepared" hidden></span>
-					<div class="cta">
-						<a class="btn primary" href={`mailto:${site.email}`}>{ui.getInTouch}</a>
-						<a class="btn" href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a>
-						<a class="btn" href={site.github} rel="noopener" target="_blank">GitHub</a>
-						<button class="btn" id="print" type="button">{ui.savePdf}</button>
+				<div class="hero-grid">
+					<div>
+						<h1>Maxim<br />Capinus</h1>
+						<p class="statement">{profile.statement}</p>
+						{target && <p class="blurb">{target.blurb[lang]}</p>}
+						<span class="prepared" id="prepared" hidden></span>
+						<div class="actions">
+							<a class="btn" href={`mailto:${site.email}`}>{ui.getInTouch}</a>
+							<a class="textbtn" href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+							<a class="textbtn" href={site.github} rel="noopener" target="_blank">GitHub</a>
+							<button class="textbtn" id="print" type="button">{ui.savePdf}</button>
+						</div>
+						<p class="print-only">{site.email}, {site.linkedin}, {site.github}, {profile.location}</p>
 					</div>
+					<img class="portrait" src={site.photo} alt={site.name} width="152" height="203" />
+				</div>
+
+				<div class="route-wrap">
+					<p class="route-title" id="route-title">{ui.routeLabel}</p>
+					<ol class="route" aria-labelledby="route-title">
+						{cv.route.map((s, i) => (
+							<li style={`--i:${i}`} data-now={s.current ? 'true' : 'false'}>
+								<span class="place">{s.place}</span>
+								<span class="when">{s.when}{s.current ? ` (${ui.routeNow.toLowerCase()})` : ''}</span>
+								<span class="note">{s.note}</span>
+							</li>
+						))}
+					</ol>
 				</div>
 			</div>
 		</header>
 
-		<main class="wrap">
-			<p class="print-only">{site.email} · {site.linkedin} · {site.github} · {profile.location}</p>
-			<div class="stats">
-				{profile.stats.map((s) => <div class="stat reveal"><b>{s.value}</b><span>{s.label}</span></div>)}
-			</div>
-
+		<main class="wrap" id="main">
 			<section id="about">
 				<h2>{ui.nav.about}</h2>
 				<p class="about">{profile.about}</p>
@@ -106,24 +122,23 @@ const nav = [
 
 			<section id="experience">
 				<h2>{ui.experienceTitle}</h2>
-				<div class="filters" role="group" aria-label={ui.filterLabel}>
-					<button class="chip" data-tag="all" aria-pressed="true">{ui.all}</button>
-					{TAG_IDS.map((t) => <button class="chip" data-tag={t} aria-pressed="false">{cv.tagLabels[t]}</button>)}
-					<span class="count" id="count" aria-live="polite"></span>
+				<div class="filter" role="group" aria-label={ui.filterLabel}>
+					<span class="lead">{ui.showLabel}</span>
+					<button class="f" type="button" data-tag="all" aria-pressed="true">{ui.all}</button>
+					{TAG_IDS.map((t) => <button class="f" type="button" data-tag={t} aria-pressed="false">{cv.tagLabels[t]}</button>)}
 				</div>
-				<div class="timeline">
+				<p class="count" id="count" aria-live="polite"></p>
+				<div class="rows">
 					{cv.experience.map((r) => (
-						<article class="card reveal" data-item data-tags={r.tags.join('|')}>
-							<header>
-								<div>
-									<h3>{r.title}{r.current && <span class="badge">{ui.current}</span>}</h3>
-									<div class="org">{r.org}</div>
-								</div>
-								<div class="period">{r.period}</div>
-							</header>
-							{r.summary && <p class="sum">{r.summary}</p>}
-							<ul>{r.highlights.map((h) => <li>{h}</li>)}</ul>
-							<div class="tags">{r.tags.map((t) => <span class="tag">{cv.tagLabels[t]}</span>)}</div>
+						<article class="row" data-item data-tags={r.tags.join('|')}>
+							<div class="when-col">{r.current && <span class="now-dot" title={ui.current} />}{r.period}</div>
+							<div>
+								<h3>{r.title}</h3>
+								<p class="org">{r.org}</p>
+								{r.summary && <p class="sum">{r.summary}</p>}
+								<ul>{r.highlights.map((h) => <li>{h}</li>)}</ul>
+								<p class="meta">{r.tags.map((t) => cv.tagLabels[t]).join(', ')}</p>
+							</div>
 						</article>
 					))}
 				</div>
@@ -131,105 +146,102 @@ const nav = [
 
 			<section id="projects">
 				<h2>{ui.projectsTitle}</h2>
-				<div class="grid2">
+				<div class="rows">
 					{cv.projects.map((p) => (
-						<article class="card reveal" data-item data-tags={p.tags.join('|')}>
-							<header>
-								<div><h3>{p.title}</h3><div class="org">{p.role}</div></div>
-								<div class="period">{p.period}</div>
-							</header>
-							<div class="tags">{p.tags.map((t) => <span class="tag">{cv.tagLabels[t]}</span>)}</div>
+						<article class="row" data-item data-tags={p.tags.join('|')}>
+							<div class="when-col">{p.period}</div>
+							<div><h3>{p.title}</h3><p class="org">{p.role}</p></div>
 						</article>
 					))}
-					<article class="card reveal" data-item data-tags={cv.research.tags.join('|')} style="grid-column: 1 / -1">
-						<header>
-							<div><h3>{cv.research.title}<span class="badge">{ui.research}</span></h3></div>
-							<div class="period">{cv.research.period}</div>
-						</header>
-						<ul>{cv.research.highlights.map((h) => <li>{h}</li>)}</ul>
+					<article class="row" data-item data-tags={cv.research.tags.join('|')}>
+						<div class="when-col"><span class="now-dot" title={ui.current} />{cv.research.period}</div>
+						<div>
+							<h3>{cv.research.title}</h3>
+							<p class="org">{ui.research}</p>
+							<ul>{cv.research.highlights.map((h) => <li>{h}</li>)}</ul>
+						</div>
 					</article>
 					{cv.courses.map((c) => (
-						<article class="card reveal" data-item data-tags={c.tags.join('|')}>
-							<header>
-								<div><h3>{c.title}</h3><div class="org">{c.where}</div></div>
-								<div class="period">{c.period}</div>
-							</header>
-							<ul>{c.highlights.map((h) => <li>{h}</li>)}</ul>
+						<article class="row" data-item data-tags={c.tags.join('|')}>
+							<div class="when-col">{c.period}</div>
+							<div>
+								<h3>{c.title}</h3>
+								<p class="org">{c.where}</p>
+								<ul>{c.highlights.map((h) => <li>{h}</li>)}</ul>
+							</div>
 						</article>
 					))}
 				</div>
 
 				<div id="github" hidden>
-					<h3 class="subhead">{ui.githubTitle}</h3>
-					<div class="repos" id="repos"></div>
+					<h2 class="sub" style="font-size:1.5rem">{ui.githubTitle}</h2>
+					<div id="repos" style="border-top:1px solid var(--ink)"></div>
+					<p style="margin-top:1rem"><a href={site.github} rel="noopener" target="_blank">{ui.allProjectsOnGithub}</a></p>
 				</div>
 			</section>
 
 			<section id="skills">
 				<h2>{ui.skillsTitle}</h2>
-				<div class="grid2">
-					{cv.skills.map((g) => (
-						<div class="skill-group reveal">
-							<h3>{g.category}</h3>
-							<div class="pills">{g.items.map((i) => <span class="pill">{i}</span>)}</div>
-						</div>
-					))}
-				</div>
-				<h2 style="margin-top:32px">{ui.languagesTitle}</h2>
-				<div class="reveal">
-					{cv.languages.map((l) => (
-						<div class="lang">
-							<span>{l.name}</span>
-							<div class="bar"><i data-w={l.pct}></i></div>
-							<span>{l.level}</span>
-						</div>
-					))}
-				</div>
+				<dl class="deflist">
+					{cv.skills.map((g) => <div><dt>{g.category}</dt><dd>{g.items.join(', ')}</dd></div>)}
+				</dl>
+				<h2 class="sub" style="font-size:1.5rem">{ui.languagesTitle}</h2>
+				<dl class="deflist">
+					{cv.languages.map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}
+				</dl>
 			</section>
 
 			<section id="education">
 				<h2>{ui.educationTitle}</h2>
-				<ul class="edu card reveal">
+				<div class="rows">
 					{cv.education.map((e) => (
-						<li><div><b>{e.school}</b><small>{e.degree}</small></div><span class="period">{e.period}</span></li>
+						<article class="row">
+							<div class="when-col">{e.period}</div>
+							<div><h3>{e.school}</h3><p class="org">{e.degree}</p></div>
+						</article>
 					))}
-				</ul>
+				</div>
 			</section>
 
 			<section id="contact">
 				<h2>{ui.contactTitle}</h2>
-				<p>
-					<a href={`mailto:${site.email}`}>{site.email}</a> ·
-					<a href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a> ·
-					<a href={site.github} rel="noopener" target="_blank">GitHub</a> · {profile.location}
-				</p>
-				<p class="muted" id="contact-form" style="margin-top:18px">{ui.form.intro}</p>
-				<form class="contact" id="contact-form-el" novalidate>
-					<input name="name" placeholder={ui.form.name} autocomplete="name" required maxlength="120" />
-					<input name="email" type="email" placeholder={ui.form.email} autocomplete="email" required maxlength="200" />
-					<textarea name="message" rows="4" placeholder={ui.form.message} required maxlength="4000"></textarea>
-					<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-					{site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey}></div>}
-					<div><button class="btn primary" type="submit">{ui.form.send}</button></div>
-					<p id="form-status" role="status"></p>
-				</form>
+				<a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+				<div class="contact-links">
+					<button class="textbtn" id="copy" type="button">{ui.copyEmail}</button>
+					<a href={site.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+					<a href={site.github} rel="noopener" target="_blank">GitHub</a>
+					<span>{profile.location}</span>
+				</div>
+				<details class="msg">
+					<summary>{ui.writeInstead}</summary>
+					<form class="contact" id="contact-form-el" novalidate>
+						<label>{ui.form.name}<input name="name" autocomplete="name" required maxlength="120" /></label>
+						<label>{ui.form.email}<input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
+						<label>{ui.form.message}<textarea name="message" rows="4" required maxlength="4000"></textarea></label>
+						<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+						{site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey}></div>}
+						<div><button class="btn" type="submit">{ui.form.send}</button></div>
+						<p id="form-status" role="status"></p>
+					</form>
+				</details>
 			</section>
 		</main>
 
 		<footer>
 			<div class="wrap">
-				© {new Date().getFullYear()} {site.name} · <a href="/cv.json">{ui.cvJson}</a> ·
-				{ui.footerTip} <code>/for/sap-consulting?company=Acme</code>
+				<span>© {new Date().getFullYear()} {site.name}</span>
+				<a href="/cv.json">{ui.cvJson}</a>
+				<span>{ui.footerTip} <code>/for/sap-consulting?company=Acme</code></span>
 			</div>
 		</footer>
 
-		<button class="chat-fab" id="chat-open" type="button">💬 {ui.chat.open}</button>
+		<button class="chat-fab" id="chat-open" type="button" aria-controls="chat">{ui.chat.open}</button>
 		<aside class="chat" id="chat" aria-label={ui.chat.title}>
 			<header><span>{ui.chat.title}</span><button id="chat-close" type="button" aria-label="Close">×</button></header>
-			<div class="log" id="chat-log"></div>
+			<div class="log" id="chat-log" aria-live="polite"></div>
 			<form id="chat-form">
-				<input id="chat-input" placeholder={ui.chat.placeholder} maxlength="300" autocomplete="off" />
-				<button class="btn primary" type="submit">{ui.chat.send}</button>
+				<input id="chat-input" placeholder={ui.chat.placeholder} maxlength="300" autocomplete="off" aria-label={ui.chat.placeholder} />
+				<button class="btn" type="submit">{ui.chat.send}</button>
 			</form>
 		</aside>
 
@@ -240,35 +252,42 @@ const nav = [
 			const qs = new URL(location.href).searchParams;
 			const company = (qs.get('company') ?? '').replace(/[^\p{L}\p{N} .&'-]/gu, '').slice(0, 60);
 
-			// --- theme, print, progress bar, scroll-spy, language link keeps ?company ---
+			// theme, print, language link keeps ?company=
 			$('theme')?.addEventListener('click', () => {
 				const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
 				document.documentElement.dataset.theme = next;
 				try { localStorage.setItem('theme', next); } catch {}
 			});
 			$('print')?.addEventListener('click', () => window.print());
-			const bar = $('progress');
-			const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
-			const sections = links.map((l) => document.getElementById(l.dataset.spy!)!).filter(Boolean);
-			addEventListener('scroll', () => {
-				const h = document.documentElement;
-				if (bar) bar.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100 + '%';
-				let cur = '';
-				for (const s of sections) if (s.getBoundingClientRect().top < 120) cur = s.id;
-				if (innerHeight + scrollY >= h.scrollHeight - 4 && sections.length) cur = sections[sections.length - 1].id;
-				links.forEach((l) => l.classList.toggle('active', l.dataset.spy === cur));
-			}, { passive: true });
 			const ll = $<HTMLAnchorElement>('langlink');
 			if (ll && location.search) ll.href += location.search;
 
-			// --- personal greeting for tailored links ---
+			// copy email, with visible confirmation
+			const copy = $<HTMLButtonElement>('copy');
+			copy?.addEventListener('click', async () => {
+				try { await navigator.clipboard.writeText(cfg.email); copy.textContent = cfg.copied; }
+				catch { location.href = `mailto:${cfg.email}`; return; }
+				setTimeout(() => (copy.textContent = cfg.copyEmail), 1800);
+			});
+
+			// which section is in view
+			const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+			const sections = links.map((l) => document.getElementById(l.dataset.spy!)!).filter(Boolean);
+			addEventListener('scroll', () => {
+				let cur = '';
+				for (const s of sections) if (s.getBoundingClientRect().top < 140) cur = s.id;
+				if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = sections.at(-1)?.id ?? cur;
+				links.forEach((l) => (l.dataset.spy === cur ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+			}, { passive: true });
+
+			// tailored greeting
 			if (company) {
 				const p = $('prepared');
 				if (p) { p.textContent = cfg.prepared.replace('{c}', company); p.hidden = false; }
 			}
 
-			// --- focus filter (?focus=tag or the tailored page default) ---
-			const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+			// focus filter (?focus=tag, or the tailored page's default)
+			const tabs = [...document.querySelectorAll<HTMLButtonElement>('.f')];
 			const items = [...document.querySelectorAll<HTMLElement>('[data-item]')];
 			const count = $('count');
 			function apply(tag: string, pushUrl = true) {
@@ -278,7 +297,7 @@ const nav = [
 					el.hidden = !ok;
 					if (ok) shown++;
 				});
-				chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === tag)));
+				tabs.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === tag)));
 				if (count) count.textContent = tag === 'all' ? '' : (shown === 1 ? cfg.matchOne : cfg.matchMany).replace('{n}', String(shown));
 				if (pushUrl) {
 					const u = new URL(location.href);
@@ -286,49 +305,37 @@ const nav = [
 					history.replaceState(null, '', u);
 				}
 			}
-			chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.tag ?? 'all')));
+			tabs.forEach((c) => c.addEventListener('click', () => apply(c.dataset.tag ?? 'all')));
 			const initial = qs.get('focus') || cfg.focus;
-			if (initial && chips.some((c) => c.dataset.tag === initial)) apply(initial, false);
+			if (initial && tabs.some((c) => c.dataset.tag === initial)) apply(initial, false);
 
-			// --- reveal on scroll, animated language bars ---
-			const io = new IntersectionObserver((entries) => {
-				entries.forEach((e) => {
-					if (!e.isIntersecting) return;
-					const el = e.target as HTMLElement;
-					el.classList.add('in');
-					el.querySelectorAll<HTMLElement>('[data-w]').forEach((b) => (b.style.width = b.dataset.w + '%'));
-					io.unobserve(el);
-				});
-			}, { threshold: 0.12 });
-			document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-			// --- anonymous visit counter (no cookies; server stores path, language, company, country) ---
+			// anonymous visit counter (no cookies; server stores path, language, company, country)
 			try {
 				navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ path: location.pathname, lang: cfg.lang, company })], { type: 'application/json' }));
 			} catch {}
 
-			// --- latest GitHub repositories, fetched live in the browser ---
+			// latest GitHub repositories, fetched live in the browser
 			(async () => {
 				try {
 					const r = await fetch(`https://api.github.com/users/${cfg.githubUser}/repos?sort=pushed&per_page=30`);
 					if (!r.ok) return;
-					const repos = (await r.json() as any[]).filter((x) => !x.fork && !x.archived && x.name !== `${cfg.githubUser}`).slice(0, 6);
+					const repos = (await r.json() as any[]).filter((x) => !x.fork && !x.archived && x.description && x.name !== cfg.githubUser).slice(0, 5);
 					if (!repos.length) return;
 					const box = $('repos')!;
 					for (const x of repos) {
-						const a = document.createElement('a');
-						a.className = 'repo'; a.href = x.html_url; a.target = '_blank'; a.rel = 'noopener';
-						const b = document.createElement('b'); b.textContent = x.name;
+						const row = document.createElement('div'); row.className = 'repo';
+						const meta = document.createElement('div'); meta.className = 'when-col';
+						meta.textContent = x.language ?? '';
+						const body = document.createElement('div');
+						const a = document.createElement('a'); a.className = 'name'; a.href = x.html_url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.name;
 						const p = document.createElement('p'); p.textContent = x.description || '';
-						const s = document.createElement('small');
-						s.textContent = [x.language, x.stargazers_count ? `★ ${x.stargazers_count}` : ''].filter(Boolean).join(' · ');
-						a.append(b, p, s); box.append(a);
+						body.append(a, p); row.append(meta, body); box.append(row);
 					}
 					$('github')!.hidden = false;
 				} catch {}
 			})();
 
-			// --- contact form ---
+			// contact form
 			const form = $<HTMLFormElement>('contact-form-el');
 			form?.addEventListener('submit', async (e) => {
 				e.preventDefault();
@@ -343,9 +350,9 @@ const nav = [
 				} catch { st.textContent = cfg.form.error; }
 			});
 
-			// --- CV chat ---
+			// CV chat
 			const panel = $('chat')!, log = $('chat-log')!, input = $<HTMLInputElement>('chat-input')!;
-			const history: { role: string; content: string }[] = [];
+			const history_: { role: string; content: string }[] = [];
 			const add = (text: string, who: 'me' | 'bot') => {
 				const m = document.createElement('div'); m.className = `msg ${who}`; m.textContent = text;
 				log.append(m); log.scrollTop = log.scrollHeight; return m;
@@ -358,7 +365,7 @@ const nav = [
 					add(cfg.chat.hello, 'bot');
 					const box = document.createElement('div'); box.className = 'sugg';
 					for (const s of cfg.chat.suggestions as string[]) {
-						const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = s;
+						const b = document.createElement('button'); b.type = 'button'; b.className = 'textbtn'; b.textContent = s;
 						b.addEventListener('click', () => { box.remove(); ask(s); }); box.append(b);
 					}
 					log.append(box);
@@ -366,18 +373,19 @@ const nav = [
 				input.focus();
 			}
 			async function ask(q: string) {
-				add(q, 'me'); history.push({ role: 'user', content: q });
+				add(q, 'me'); history_.push({ role: 'user', content: q });
 				const wait = add(cfg.chat.thinking, 'bot');
 				try {
-					const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history, lang: cfg.lang }) });
+					const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history_, lang: cfg.lang }) });
 					const j = await r.json();
 					if (!r.ok || !j.reply) throw new Error(j.error || 'bad');
-					wait.textContent = j.reply; history.push({ role: 'assistant', content: j.reply });
-				} catch (err) { wait.textContent = cfg.chat.error; }
+					wait.textContent = j.reply; history_.push({ role: 'assistant', content: j.reply });
+				} catch { wait.textContent = cfg.chat.error; }
 				log.scrollTop = log.scrollHeight;
 			}
 			$('chat-open')!.addEventListener('click', () => (panel.classList.contains('open') ? panel.classList.remove('open') : openChat()));
-			$('chat-close')!.addEventListener('click', () => panel.classList.remove('open'));
+			$('chat-close')!.addEventListener('click', () => { panel.classList.remove('open'); $('chat-open')!.focus(); });
+			addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) { panel.classList.remove('open'); $('chat-open')!.focus(); } });
 			$('chat-form')!.addEventListener('submit', (e) => {
 				e.preventDefault();
 				const q = input.value.trim(); if (!q) return; input.value = ''; ask(q);

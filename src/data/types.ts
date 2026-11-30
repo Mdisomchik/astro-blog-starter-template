@@ -17,13 +17,15 @@ export interface UI {
 	skillsTitle: string; languagesTitle: string; educationTitle: string; contactTitle: string;
 	current: string; research: string; preparedFor: (c: string) => string; lang: string; langHref: string; theme: string;
 	footerTip: string; cvJson: string; printNote: string;
+	skip: string; copyEmail: string; copied: string; showLabel: string; routeLabel: string; routeNow: string; writeInstead: string; allProjectsOnGithub: string;
 	chat: { open: string; title: string; placeholder: string; send: string; hello: string; suggestions: string[]; error: string; thinking: string };
 	form: { name: string; email: string; message: string; send: string; sent: string; error: string; intro: string };
 }
 
 export interface CV {
 	lang: Lang;
-	profile: { name: string; title: string; tagline: string; location: string; about: string; stats: { value: string; label: string }[] };
+	profile: { name: string; title: string; tagline: string; statement: string; location: string; about: string; stats: { value: string; label: string }[] };
+	route: { place: string; when: string; note: string; current?: boolean }[];
 	tagLabels: Record<TagId, string>;
 	experience: Role[];
 	projects: Project[];

@@ -7,6 +7,7 @@ export const pt: CV = {
 		name: 'Maxim Capinus',
 		title: 'Estudante de Engenharia e Ciências da Computação',
 		tagline: 'A ligar equipas técnicas aos objetivos dos projetos.',
+		statement: 'Trabalho entre as equipas técnicas e os objetivos dos projetos. Na BEST acompanho 82 grupos de estudantes em 32 países; na vertente técnica tenho formação em SAP S/4HANA, ferramentas DevOps e redes ao nível CCNA.',
 		location: 'Lisboa, Portugal',
 		about:
 			'Estudante de Informática motivado e adaptável, com vasta experiência de liderança internacional na Board of European Students of Technology (BEST). Complemento-a com competências técnicas práticas em sistemas Linux, cibersegurança e SAP, e destaco-me na ligação entre equipas técnicas e objetivos de projeto. Procuro oportunidades para aplicar a minha combinação de liderança, comunicação e competência técnica.',
@@ -17,6 +18,14 @@ export const pt: CV = {
 			{ value: '4', label: 'Línguas' },
 		],
 	},
+	route: [
+		{ place: 'Moldávia', when: '2021', note: 'Ano preparatório na Universidade Técnica da Moldávia' },
+		{ place: 'Timișoara', when: '2022', note: 'Licenciatura e agora mestrado na Politehnica; BEST Timisoara desde 10/2022' },
+		{ place: 'Praga', when: '08/2023', note: 'Curso de modelação e impressão 3D, Czech Technical University' },
+		{ place: 'Cracóvia', when: '09/2023', note: 'Curso de cibersegurança, AGH University' },
+		{ place: 'Turim', when: '2025', note: 'CleanTech Academy, Politecnico di Torino' },
+		{ place: 'Lisboa', when: '2026', note: 'Erasmus+ com o Instituto Politécnico de Coimbra', current: true },
+	],
 	tagLabels: {
 		leadership: 'Liderança', pm: 'Gestão de Projetos', ngo: 'ONG e Consultoria', sap: 'SAP e Empresarial',
 		devops: 'DevOps e Cloud', netlinux: 'Redes e Linux', security: 'Segurança', research: 'Investigação', design: 'Design e Prototipagem',
@@ -145,13 +154,14 @@ export const pt: CV = {
 	],
 	ui: {
 		nav: { about: 'Sobre', experience: 'Experiência', projects: 'Projetos', skills: 'Competências', education: 'Formação', contact: 'Contacto', notes: 'Notas' },
-		getInTouch: 'Contactar', savePdf: 'Guardar em PDF', all: 'Tudo', filterLabel: 'Filtrar por área',
+		getInTouch: 'Enviar email', savePdf: 'Guardar em PDF', all: 'Tudo', filterLabel: 'Filtrar por área',
 		matching: (n) => `${n} ${n === 1 ? 'resultado' : 'resultados'}`,
 		experienceTitle: 'Experiência e áreas de foco', projectsTitle: 'Projetos, investigação e cursos', githubTitle: 'Últimos no GitHub',
 		githubLoading: 'A carregar repositórios…', skillsTitle: 'Competências', languagesTitle: 'Línguas', educationTitle: 'Formação', contactTitle: 'Contacto',
 		current: 'Atual', research: 'Investigação', preparedFor: (c) => `Preparado para ${c}`, lang: 'EN', langHref: '/', theme: 'Alternar modo escuro',
 		footerTip: 'Dica: partilhe uma vista à medida, por exemplo', cvJson: 'CV em JSON',
 		printNote: 'Portefólio completo: ',
+		skip: 'Saltar para o conteúdo', copyEmail: 'Copiar email', copied: 'Copiado', showLabel: 'Mostrar', routeLabel: 'Onde estudei e me formei', routeNow: 'Agora', writeInstead: 'Enviar uma mensagem', allProjectsOnGithub: 'Todos os repositórios no GitHub',
 		chat: {
 			open: 'Pergunte sobre o Maxim', title: 'Pergunte sobre o Maxim', placeholder: 'ex.: O Maxim tem experiência com SAP?', send: 'Enviar',
 			hello: 'Olá! Sou um assistente de IA que responde a perguntas sobre o Maxim usando apenas o seu CV. O que gostaria de saber?',

@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/instrument-sans';
 import '../../styles/global.css';
 import { getCollection, render } from 'astro:content';
 import { site } from '../../data';
@@ -19,9 +21,9 @@ const { Content } = await render(note);
 		<script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 	</head>
 	<body>
-		<nav class="nav"><div class="wrap"><a class="brand" href="/">{site.name}</a><a class="link" href="/notes/">Notes</a></div></nav>
-		<main class="wrap prose" style="padding-top:40px">
-			<h1 style="font-size:2rem">{note.data.title}</h1>
+		<div class="bar"><div class="wrap"><a class="brand" href="/">{site.name}</a><a class="tool" href="/notes/">Notes</a></div></div>
+		<main class="wrap prose page-top">
+			<h1 style="font-size:clamp(2.4rem,7vw,4rem)">{note.data.title}</h1>
 			<p class="muted">{note.data.date.toISOString().slice(0, 10)}</p>
 			<Content />
 		</main>
