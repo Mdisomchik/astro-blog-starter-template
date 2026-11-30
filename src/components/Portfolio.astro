@@ -90,8 +90,9 @@ const [firstName, lastName] = site.name.split(' ');
 			<div class="wrap">
 				<h1>
 					<span class="hi">{t.hi}</span>
-					<span class="nm">{firstName}</span>
-					<span class="nm">{lastName}
+					<span class="sr">{site.name}</span>
+					<span class="nm" aria-hidden="true">{Array.from(firstName).map((c) => <span class="ch">{c}</span>)}</span>
+					<span class="nm" aria-hidden="true">{Array.from(lastName).map((c) => <span class="ch">{c}</span>)}
 						<svg class="scrawl" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 13 C 50 3, 95 18, 150 9 S 255 15, 297 5" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>
 					</span>
 				</h1>
@@ -115,6 +116,8 @@ const [firstName, lastName] = site.name.split(' ');
 				</div>
 			</div>
 		</div>
+
+		<div class="scallop" aria-hidden="true"></div>
 
 		<div class="wrap">
 			<section class="ask" aria-labelledby="ask-title">
@@ -287,6 +290,24 @@ const [firstName, lastName] = site.name.split(' ');
 			const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
 			const qs = new URL(location.href).searchParams;
 			const company = (qs.get('company') ?? '').replace(/[^\p{L}\p{N} .&'-]/gu, '').slice(0, 60);
+
+			// the name reacts to the pointer: letters widen and thicken near it (fine pointers only, no reduced motion)
+			const chars = [...document.querySelectorAll<HTMLElement>('h1 .ch')];
+			const hero = document.querySelector<HTMLElement>('.hero');
+			if (hero && chars.length && matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+				let raf = 0, px = 0, py = 0;
+				const paint = () => {
+					raf = 0;
+					for (const el of chars) {
+						const r = el.getBoundingClientRect();
+						const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
+						const k = Math.max(0, 1 - d / 320);
+						el.style.fontVariationSettings = `"wdth" ${75 + 25 * k}, "wght" ${800 - 300 * k}`;
+					}
+				};
+				hero.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; raf ||= requestAnimationFrame(paint); });
+				hero.addEventListener('pointerleave', () => { chars.forEach((el) => (el.style.fontVariationSettings = '')); });
+			}
 
 			// theme, print, language link keeps ?company=
 			$('theme')?.addEventListener('click', () => {
